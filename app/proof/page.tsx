@@ -1,3 +1,4 @@
+import { ExternalLink } from "lucide-react";
 import { Card, Shell } from "../../components/ui/index.tsx";
 import { EvidencePanel, Failure } from "../../components/ui/data.tsx";
 import { buildCart, scan } from "../../lib/report.ts";
@@ -28,7 +29,7 @@ export default async function Proof() {
           Every price in Cartwise comes from these requests. Open one to see the full address and the start of the real
           response. The API key is sent from the server and never reaches your browser.{" "}
           <a href={SOURCE} target="_blank" rel="noreferrer">
-            <u>Read the code ↗</u>
+            <u>Read the code</u> <ExternalLink className="icon" aria-hidden="true" />
           </a>
         </p>
       </Card>

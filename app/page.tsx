@@ -1,3 +1,4 @@
+import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { Builder } from "../components/builder.tsx";
 import { CountUp } from "../components/count-up.tsx";
 import { Badge, Card, PatternBadge, Shell } from "../components/ui/index.tsx";
@@ -77,7 +78,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         <a href="/analytics">
           <span>Traded in 24 hours</span>
           <CountUp value={o.totalVolume / 1e9} prefix="$" suffix="B" decimals={1} />
-          <small>across {o.issuers.length} issuers · see analytics →</small>
+          <small>
+            across {o.issuers.length} issuers · see analytics <ArrowRight className="icon" aria-hidden="true" />
+          </small>
         </a>
       </div>
       <div className="start">
@@ -175,13 +178,29 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
               {list.from}–{list.to} of {list.total}
             </span>
             <div>
-              {list.page > 1 ? <a href={pageLink(list.page - 1)}>← Previous</a> : <i>← Previous</i>}
+              {list.page > 1 ? (
+                <a href={pageLink(list.page - 1)}>
+                  <ChevronLeft className="icon" aria-hidden="true" /> Previous
+                </a>
+              ) : (
+                <i>
+                  <ChevronLeft className="icon" aria-hidden="true" /> Previous
+                </i>
+              )}
               {Array.from({ length: list.pages }, (_, i) => i + 1).map((n) => (
                 <a key={n} href={pageLink(n)} className={n === list.page ? "on" : "num"} aria-current={n === list.page ? "page" : undefined}>
                   {n}
                 </a>
               ))}
-              {list.page < list.pages ? <a href={pageLink(list.page + 1)}>Next →</a> : <i>Next →</i>}
+              {list.page < list.pages ? (
+                <a href={pageLink(list.page + 1)}>
+                  Next <ChevronRight className="icon" aria-hidden="true" />
+                </a>
+              ) : (
+                <i>
+                  Next <ChevronRight className="icon" aria-hidden="true" />
+                </i>
+              )}
             </div>
           </nav>
         )}

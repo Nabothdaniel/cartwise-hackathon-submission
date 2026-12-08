@@ -42,6 +42,7 @@ h2 { font-size: 18px; font-weight: 500; margin-bottom: 12px; }
 .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding: 16px 0; margin-bottom: 18px; }
 .top h1 { font-size: 27px; font-weight: 500; }
 .top input { width: min(360px, 86vw); background: #ececee; border: 0; border-radius: 10px; padding: 11px 16px; font: inherit; }
+.icon { width: 1.15em; height: 1.15em; vertical-align: -0.22em; flex: none; }
 .legal { color: var(--mute); font-size: 13px; margin-top: 20px; }
 .legal a { text-decoration: underline; white-space: nowrap; }
 .summary { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-bottom: 22px; }
@@ -205,6 +206,7 @@ tr.chosen { background: var(--lime-soft); }
 .pager a:hover { background: var(--paper); }
 .pager a.on { background: var(--ink); border-color: var(--ink); color: #fff; }
 .pager i { opacity: 0.35; }
+.pager a, .pager i { grid-auto-flow: column; gap: 4px; }
 
 /* Key figures */
 .figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }

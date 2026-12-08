@@ -1,3 +1,4 @@
+import { ArrowLeft } from "lucide-react";
 import { notFound } from "next/navigation";
 import { CountUp } from "../../../components/count-up.tsx";
 import { Card, PatternBadge, Shell } from "../../../components/ui/index.tsx";
@@ -43,7 +44,9 @@ export default async function Asset({ params }: { params: Promise<{ id: string }
       }
     >
       <p className="actions rise">
-        <a href="/">← Dashboard</a>
+        <a href="/">
+          <ArrowLeft className="icon" aria-hidden="true" /> Dashboard
+        </a>
         <a className="btn inline" href={`/?add=${encodeURIComponent(asset.symbol)}#build`}>
           Add {asset.symbol} to a list
         </a>
