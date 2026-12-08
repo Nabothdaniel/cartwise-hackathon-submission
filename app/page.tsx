@@ -5,16 +5,17 @@ import { Help, Path } from "../components/guide.tsx";
 import { EvidencePanel, Failure } from "../components/ui/data.tsx";
 import { compactUsd, pct, usd } from "../lib/format.ts";
 import { overview } from "../lib/insights.ts";
+import { paginate } from "../lib/paginate.ts";
 import { HISTORY_ROWS, scan } from "../lib/report.ts";
 
 export const dynamic = "force-dynamic";
 
 const TYPES = ["stock", "etf", "commodity", "government_security"];
 
-type Search = { type?: string; q?: string; add?: string };
+type Search = { type?: string; q?: string; add?: string; page?: string };
 
 export default async function Dashboard({ searchParams }: { searchParams: Promise<Search> }) {
-  const { type, q = "", add } = await searchParams;
+  const { type, q = "", add, page } = await searchParams;
   const starter = add && /^[A-Za-z0-9.]{1,10}$/.test(add) ? add.toUpperCase() : undefined;
   let result;
   try {
@@ -37,6 +38,15 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   );
   const checked = rows.slice(0, HISTORY_ROWS);
   const widest = rows[0];
+  const list = paginate(shown, page);
+  // Keeps the filter and search while moving between pages.
+  const pageLink = (n: number) => {
+    const query = new URLSearchParams();
+    if (type) query.set("type", type);
+    if (q) query.set("q", q);
+    if (n > 1) query.set("page", String(n));
+    return `/${query.size ? `?${query}` : ""}#all`;
+  };
   const unusual = checked.find((r) => r.verdict?.pattern === "wider than usual");
   const builtIn = checked.find((r) => r.verdict?.pattern === "always there");
 
@@ -140,7 +150,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
               </tr>
             </thead>
             <tbody>
-              {shown.map(({ asset, cheapest, dearest, spreadPct, verdict }) => (
+              {list.rows.map(({ asset, cheapest, dearest, spreadPct, verdict }) => (
                 <tr key={asset.rwa_id}>
                   <td data-label="Asset">
                     <a href={`/asset/${asset.rwa_id}`}>{asset.name}</a> <small>{asset.symbol}</small>
@@ -158,6 +168,22 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
               ))}
             </tbody>
           </table>
+        )}
+        {list.pages > 1 && (
+          <nav className="pager" aria-label="Pages of assets">
+            <span>
+              {list.from}–{list.to} of {list.total}
+            </span>
+            <div>
+              {list.page > 1 ? <a href={pageLink(list.page - 1)}>← Previous</a> : <i>← Previous</i>}
+              {Array.from({ length: list.pages }, (_, i) => i + 1).map((n) => (
+                <a key={n} href={pageLink(n)} className={n === list.page ? "on" : "num"} aria-current={n === list.page ? "page" : undefined}>
+                  {n}
+                </a>
+              ))}
+              {list.page < list.pages ? <a href={pageLink(list.page + 1)}>Next →</a> : <i>Next →</i>}
+            </div>
+          </nav>
         )}
       </Card>
       <EvidencePanel calls={calls} />
