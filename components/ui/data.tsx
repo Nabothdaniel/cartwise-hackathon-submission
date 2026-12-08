@@ -1,14 +1,17 @@
-import type { Evidence } from "../lib/cmc.ts";
+import type { Evidence } from "../../lib/cmc.ts";
 
 export function EvidencePanel({ calls }: { calls: Evidence[] }) {
   return (
-    <section>
+    <section className="card evidence">
       <h2>API calls behind this page</h2>
       {calls.map((c) => (
         <details key={c.request}>
           <summary>
-            <code>{c.request}</code> · HTTP {c.status}
+            <code>{c.request.split("?")[0]}</code> · HTTP {c.status}
           </summary>
+          <p>
+            <code>{c.request}</code>
+          </p>
           <pre>{c.response}</pre>
         </details>
       ))}
@@ -17,5 +20,5 @@ export function EvidencePanel({ calls }: { calls: Evidence[] }) {
 }
 
 export function Failure({ error }: { error: unknown }) {
-  return <p className="error">Could not load data. {error instanceof Error ? error.message : String(error)}</p>;
+  return <p className="card error">Could not load data. {error instanceof Error ? error.message : String(error)}</p>;
 }
