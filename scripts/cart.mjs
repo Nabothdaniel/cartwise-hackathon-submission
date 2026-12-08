@@ -21,7 +21,7 @@ try {
     );
     const { thin, differentUnit, indirect, tooSmallForOrder } = l.skipped;
     console.log(`  Skipped: ${thin} barely traded, ${differentUnit} different unit, ${indirect} wrapped or indirect, ${tooSmallForOrder} too small for this order`);
-    for (const note of l.notes) console.log(`  ! ${note}`);
+    console.log(`  ${l.decision.call}: ${l.decision.why}`);
     if (l.links) console.log(`  ${l.links.issuerPage ?? l.links.cmcPage}`);
   }
   for (const p of cart.problems) console.log(`\n${p.query}: ${p.reason}`);

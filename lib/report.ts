@@ -4,6 +4,7 @@ import {
   type Evidence, type MarketPair, type RawAsset, type TokenLinks,
 } from "./cmc.ts";
 import { planBasket, type Basket, type Pick, type Wanted } from "./basket.ts";
+import { decide, NOTABLE_PCT, type Decision } from "./decide.ts";
 import { compare, dailyGaps, judgeGap, type Comparison, type GapVerdict, type Token } from "./parity.ts";
 
 /** History costs credits, so only the widest gaps are checked on the scanner. */
@@ -15,13 +16,15 @@ export type Row = {
   dearest: Token;
   spreadPct: number;
   verdict: GapVerdict | null;
+  /** Daily gaps behind the verdict, oldest first. Empty when not checked. */
+  gaps: number[];
 };
 
 export function rank(assets: RawAsset[]): Row[] {
   return assets
     .flatMap((asset) => {
       const { cheapest, dearest, spreadPct } = compare(toTokens(asset));
-      return spreadPct === null ? [] : [{ asset, cheapest: cheapest!, dearest: dearest!, spreadPct, verdict: null }];
+      return spreadPct === null ? [] : [{ asset, cheapest: cheapest!, dearest: dearest!, spreadPct, verdict: null, gaps: [] as number[] }];
     })
     .sort((a, b) => b.spreadPct - a.spreadPct);
 }
@@ -31,32 +34,61 @@ async function checkHistory(cheapest: Token, dearest: Token, spreadPct: number) 
   try {
     const { series, evidence } = await tokenHistory([cheapest.cryptoId, dearest.cryptoId]);
     const gaps = dailyGaps(series.get(cheapest.cryptoId) ?? [], series.get(dearest.cryptoId) ?? []);
-    return { verdict: judgeGap(spreadPct, gaps), evidence };
+    const cheap = series.get(cheapest.cryptoId) ?? [];
+    const dear = new Map((series.get(dearest.cryptoId) ?? []).map((p) => [p.day, p]));
+    // Only days with both prices, so the two lines always line up.
+    const both = cheap.filter((p) => p.price > 0 && (dear.get(p.day)?.price ?? 0) > 0);
+    const prices = {
+      days: both.map((p) => p.day),
+      cheap: both.map((p) => p.price),
+      dear: both.map((p) => dear.get(p.day)!.price),
+      volume: both.map((p) => p.volume ?? 0),
+    };
+    return { verdict: judgeGap(spreadPct, gaps), gaps, prices, evidence };
   } catch (error) {
     console.error("history unavailable:", (error as Error).message);
     return null;
   }
 }
 
-export async function scan(): Promise<{ rows: Row[]; scanned: number; calls: Evidence[] }> {
+export async function scan(): Promise<{ rows: Row[]; assets: RawAsset[]; scanned: number; calls: Evidence[] }> {
   const { assets, calls } = await board();
   const rows = rank(assets);
   const checked = await Promise.all(
     rows.slice(0, HISTORY_ROWS).map((r) => checkHistory(r.cheapest, r.dearest, r.spreadPct)),
   );
-  checked.forEach((c, i) => (rows[i].verdict = c?.verdict ?? null));
+  checked.forEach((c, i) => {
+    rows[i].verdict = c?.verdict ?? null;
+    rows[i].gaps = c?.gaps ?? [];
+  });
   const sample = checked.find((c) => c !== null);
-  return { rows, scanned: assets.length, calls: sample ? [...calls, sample.evidence] : calls };
+  return { rows, assets, scanned: assets.length, calls: sample ? [...calls, sample.evidence] : calls };
 }
 
 export type AssetReport = {
   asset: RawAsset;
   comparison: Comparison;
   verdict: GapVerdict | null;
+  /** Daily gap between the two tokens, oldest first. */
+  gaps: number[];
+  prices: Prices | null;
   pairs: MarketPair[];
   pairsError: string | null;
   calls: Evidence[];
 };
+
+type Prices = { days: string[]; cheap: number[]; dear: number[]; volume: number[] };
+
+/** Ends the daily history on the live prices, so the chart agrees with the headline. */
+export function withLive(p: Prices, cheapest: Token, dearest: Token, today = new Date().toISOString().slice(0, 10)): Prices {
+  const keep = p.days.at(-1) === today ? -1 : p.days.length;
+  return {
+    days: [...p.days.slice(0, keep), today],
+    cheap: [...p.cheap.slice(0, keep), cheapest.price],
+    dear: [...p.dear.slice(0, keep), dearest.price],
+    volume: [...p.volume.slice(0, keep), cheapest.volume24h],
+  };
+}
 
 /** Null when CMC has no asset with this id. */
 export async function assetReport(id: number): Promise<AssetReport | null> {
@@ -77,16 +109,15 @@ export async function assetReport(id: number): Promise<AssetReport | null> {
     asset,
     comparison,
     verdict: history?.verdict ?? null,
+    gaps: history?.gaps ?? [],
+    prices: history ? withLive(history.prices, cheapest!, dearest!) : null,
     pairs: refused ? [] : (pairs.data.market_pairs ?? []),
     pairsError: refused ? pairs.message : null,
     calls: [...calls, ...(history ? [history.evidence] : []), ...(refused ? [] : [pairs.evidence])],
   };
 }
 
-/** Below this a price difference is not worth explaining. */
-const NOTABLE_PCT = 0.5;
-
-export type CartLine = Pick & { notes: string[]; links: TokenLinks | null };
+export type CartLine = Pick & { decision: Decision; links: TokenLinks | null };
 export type Cart = Omit<Basket, "picks"> & { lines: CartLine[]; calls: Evidence[] };
 
 const matches = (query: string, a: RawAsset) => a.symbol.toUpperCase() === query;
@@ -116,24 +147,11 @@ async function findAssets(queries: string[]) {
   return { find, calls };
 }
 
-/** Says whether the pick's price advantage is normal for it. */
-async function priceNotes(pick: Pick): Promise<string[]> {
-  const { token, popular, movedFrom } = pick;
-  const notes: string[] = [];
-  if (movedFrom) notes.push(`Cheapest was ${movedFrom.symbol} (${movedFrom.issuer}); moved to spread issuer risk.`);
-
-  const gap = (popular.price / token.price - 1) * 100;
-  if (token === popular || gap < NOTABLE_PCT) return notes;
-
-  const verdict = (await checkHistory(token, popular, gap))?.verdict;
-  if (verdict?.pattern === "always there") {
-    notes.push(`${token.symbol} has been cheaper than ${popular.symbol} almost every day. Check what it lacks, such as dividends or redemption rights.`);
-  } else if (verdict?.pattern === "wider than usual") {
-    notes.push(`${token.symbol} is unusually cheap against ${popular.symbol} today.`);
-  } else if (!verdict || verdict.pattern === "not enough history") {
-    notes.push("No price history to say whether this difference is normal.");
-  }
-  return notes;
+/** History is only worth its credits when the price difference is large enough to matter. */
+async function judgePick(pick: Pick): Promise<Decision> {
+  const gap = (pick.popular.price / pick.token.price - 1) * 100;
+  const history = pick.movedFrom || gap < NOTABLE_PCT ? null : await checkHistory(pick.token, pick.popular, gap);
+  return decide(pick, history?.verdict.pattern ?? null);
 }
 
 export async function buildCart(order: { query: string; amount: number }[], maxIssuerShare = 1): Promise<Cart> {
@@ -155,8 +173,8 @@ export async function buildCart(order: { query: string; amount: number }[], maxI
 
   const basket = planBasket(wanted, maxIssuerShare);
   const ids = basket.picks.map((p) => p.token.cryptoId);
-  const [notes, links] = await Promise.all([
-    Promise.all(basket.picks.map(priceNotes)),
+  const [decisions, links] = await Promise.all([
+    Promise.all(basket.picks.map(judgePick)),
     ids.length
       ? tokenLinks(ids).catch((error: Error) => {
           console.error("links unavailable:", error.message);
@@ -170,7 +188,7 @@ export async function buildCart(order: { query: string; amount: number }[], maxI
   return {
     ...rest,
     problems: [...unknown, ...basket.problems],
-    lines: picks.map((p, i) => ({ ...p, notes: notes[i], links: links?.links.get(p.token.cryptoId) ?? null })),
+    lines: picks.map((p, i) => ({ ...p, decision: decisions[i], links: links?.links.get(p.token.cryptoId) ?? null })),
     calls,
   };
 }

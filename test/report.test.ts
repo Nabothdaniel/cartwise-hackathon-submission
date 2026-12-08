@@ -1,7 +1,7 @@
 // Data layer and report logic against a stubbed CoinMarketCap.
 import { test, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { scan, assetReport, buildCart } from "../lib/report.ts";
+import { scan, assetReport, buildCart, withLive } from "../lib/report.ts";
 
 process.env.CMC_API_KEY = "test-key";
 const realFetch = globalThis.fetch;
@@ -81,4 +81,11 @@ test("only https issuer pages become links", async () => {
   stub({ "cryptocurrency/info": () => ok({ 1: { id: 1, slug: "a", urls: { website: ["javascript:alert(1)"] } } }) });
   const cart = await buildCart([{ query: "ACME", amount: 100 }]);
   assert.deepEqual(cart.lines[0].links, { cmcPage: "https://coinmarketcap.com/currencies/a/", issuerPage: null });
+});
+
+test("the price chart ends on the live price", () => {
+  const history = { days: ["2026-12-06", "2026-12-07"], cheap: [1, 2], dear: [3, 4], volume: [5, 6] };
+  const live = (price: number) => ({ price, volume24h: 9 }) as never;
+  assert.deepEqual(withLive(history, live(10), live(11), "2026-12-08").cheap, [1, 2, 10]);
+  assert.deepEqual(withLive(history, live(10), live(11), "2026-12-07").cheap, [1, 10]);
 });
