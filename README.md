@@ -11,7 +11,7 @@ Built for **Build with CMC: API Hackathon Round 2**, track **Real World Assets**
 - **Dashboard** (home page): the list builder, today's notable gaps, and the most-traded tokenised assets, ranked by the price gap between issuers, marked as
   unusual or built in.
 - **Asset page:** every issuer's token with price and 24h volume, and the gap per $1,000.
-- **API evidence:** each page shows the real request and response behind it.
+- **API proof** (`/proof`): the real requests and responses behind the app.
 
 ## How to use it
 

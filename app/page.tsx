@@ -2,7 +2,7 @@ import { Builder } from "../components/builder.tsx";
 import { CountUp } from "../components/count-up.tsx";
 import { Badge, Card, PatternBadge, Shell } from "../components/ui/index.tsx";
 import { Help, Path } from "../components/guide.tsx";
-import { EvidencePanel, Failure } from "../components/ui/data.tsx";
+import { Failure } from "../components/ui/data.tsx";
 import { compactUsd, pct, usd } from "../lib/format.ts";
 import { overview } from "../lib/insights.ts";
 import { paginate } from "../lib/paginate.ts";
@@ -28,7 +28,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       </Shell>
     );
   }
-  const { rows, assets, scanned, calls } = result;
+  const { rows, assets, scanned } = result;
   const o = overview(assets);
   const needle = q.trim().toLowerCase();
   const shown = rows.filter(
@@ -186,7 +186,6 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           </nav>
         )}
       </Card>
-      <EvidencePanel calls={calls} />
     </Shell>
   );
 }

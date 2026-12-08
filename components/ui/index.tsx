@@ -66,7 +66,7 @@ export function Shell({ title, current, children }: { title: ReactNode; current?
         <main>{children}</main>
         <footer className="legal">
           Prices come from the CoinMarketCap API. Fees, slippage and redemption terms differ by issuer, and not every
-          token is sold in every country. Not financial advice.
+          token is sold in every country. Not financial advice. <a href="/proof">How we use the API</a>
         </footer>
       </div>
     </div>

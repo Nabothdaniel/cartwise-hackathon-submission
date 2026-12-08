@@ -1,7 +1,7 @@
 import { CountUp } from "../../components/count-up.tsx";
 import { Card, Shell } from "../../components/ui/index.tsx";
 import { Gauge, Skyline, Spark } from "../../components/ui/charts.tsx";
-import { EvidencePanel, Failure } from "../../components/ui/data.tsx";
+import { Failure } from "../../components/ui/data.tsx";
 import { compactUsd, pct } from "../../lib/format.ts";
 import { overview } from "../../lib/insights.ts";
 import { HISTORY_ROWS, scan } from "../../lib/report.ts";
@@ -19,7 +19,7 @@ export default async function Analytics() {
       </Shell>
     );
   }
-  const { rows, assets, scanned, calls } = result;
+  const { rows, assets, scanned } = result;
   const o = overview(assets);
   const checked = rows.slice(0, HISTORY_ROWS);
   const patterns = [
@@ -117,7 +117,6 @@ export default async function Analytics() {
           </Card>
       </div>
 
-      <EvidencePanel calls={calls} />
     </Shell>
   );
 }
