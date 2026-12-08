@@ -14,6 +14,8 @@ export type Pick = {
   /** Dollars of extra value against buying `popular`. Negative when issuer spreading costs money. */
   savingVsPopular: number;
   runnerUp: Token | null;
+  /** Every token that could fill this order, cheapest first. */
+  options: Token[];
   skipped: { thin: number; differentUnit: number; indirect: number; tooSmallForOrder: number };
   /** Set when the issuer cap moved this line off its cheapest token. */
   movedFrom: Token | null;
@@ -71,6 +73,7 @@ export function planBasket(wanted: Wanted[], maxIssuerShare = 1): Basket {
       popular,
       savingVsPopular: w.amount * (popular.price / token.price - 1),
       runnerUp: usable.find((t) => t !== token) ?? null,
+      options: usable,
       skipped: {
         thin: c.thin.length,
         differentUnit: c.differentUnit.length,

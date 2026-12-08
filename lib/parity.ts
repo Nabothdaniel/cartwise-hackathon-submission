@@ -75,7 +75,7 @@ const median = (xs: number[]) => {
   return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
 };
 
-export type DailyPrice = { day: string; price: number };
+export type DailyPrice = { day: string; price: number; volume?: number };
 
 /** Gap of `dearer` over `cheaper`, in percent, for each day both have a price. */
 export function dailyGaps(cheaper: DailyPrice[], dearer: DailyPrice[]): number[] {

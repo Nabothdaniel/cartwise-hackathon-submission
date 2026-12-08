@@ -153,7 +153,7 @@ export const marketPairs = (id: number) =>
     limit: 100,
   });
 
-type RawHistory = { id: number; quotes?: { timestamp: string; quote: { USD?: { price: number | null } } }[] };
+type RawHistory = { id: number; quotes?: { timestamp: string; quote: { USD?: { price: number | null; volume_24h?: number | null } } }[] };
 
 /** Daily USD prices per token id. */
 export async function tokenHistory(ids: number[], days = 14) {
@@ -167,7 +167,11 @@ export async function tokenHistory(ids: number[], days = 14) {
   const series = new Map<number, DailyPrice[]>(
     entries.map((e) => [
       e.id,
-      (e.quotes ?? []).map((q) => ({ day: q.timestamp.slice(0, 10), price: q.quote.USD?.price ?? 0 })),
+      (e.quotes ?? []).map((q) => ({
+        day: q.timestamp.slice(0, 10),
+        price: q.quote.USD?.price ?? 0,
+        volume: q.quote.USD?.volume_24h ?? 0,
+      })),
     ]),
   );
   return { series, evidence };
