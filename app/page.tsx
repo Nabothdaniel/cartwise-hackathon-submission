@@ -2,6 +2,7 @@ import { Builder } from "../components/builder.tsx";
 import { CountUp } from "../components/count-up.tsx";
 import { Badge, Card, PatternBadge, Shell } from "../components/ui/index.tsx";
 import { Gauge, Skyline, Spark } from "../components/ui/charts.tsx";
+import { Help, Path } from "../components/guide.tsx";
 import { EvidencePanel, Failure } from "../components/ui/data.tsx";
 import { compactUsd, pct, usd } from "../lib/format.ts";
 import { overview } from "../lib/insights.ts";
@@ -47,15 +48,12 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
   return (
     <Shell title="Dashboard" current="/">
+      <Path />
       <div className="start">
         <Card className="rise">
           <h2>Start here: which token should you buy?</h2>
-          <ol className="steps">
-            <li>Say what you want</li>
-            <li>See which token, and why</li>
-            <li>Check it, then buy</li>
-          </ol>
           <Builder key={starter} add={starter} />
+          <Help />
         </Card>
         <Card title="Worth knowing today" className="rise d1">
           <ul className="insights">
@@ -88,6 +86,63 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           </ul>
         </Card>
       </div>
+
+      <Card className="rise d4">
+        <div className="heading" id="all">
+          <h2>All assets</h2>
+          <nav className="seg">
+            <a href="/#all" className={type ? "" : "on"}>
+              All
+            </a>
+            {TYPES.filter((t) => rows.some((r) => r.asset.asset_type === t)).map((t) => (
+              <a key={t} href={`/?type=${t}#all`} className={t === type ? "on" : ""}>
+                {t.replace("_", " ")}
+              </a>
+            ))}
+          </nav>
+        </div>
+        {shown.length === 0 ? (
+          <p>
+            Nothing matches “{q}” among the most-traded assets. <a href="/#all">Show all</a>, or enter its ticker in the list
+            builder above.
+          </p>
+        ) : (
+          <table className="stack">
+            <thead>
+              <tr>
+                <th>Asset</th>
+                <th>Cheapest</th>
+                <th>Dearest</th>
+                <th>Gap</th>
+                <th>Against usual</th>
+                <th>24h volume</th>
+              </tr>
+            </thead>
+            <tbody>
+              {shown.map(({ asset, cheapest, dearest, spreadPct, verdict }) => (
+                <tr key={asset.rwa_id}>
+                  <td data-label="Asset">
+                    <a href={`/asset/${asset.rwa_id}`}>{asset.name}</a> <small>{asset.symbol}</small>
+                  </td>
+                  <td data-label="Cheapest">
+                    {usd(cheapest.price)} <small>{cheapest.issuer}</small>
+                  </td>
+                  <td data-label="Dearest">
+                    {usd(dearest.price)} <small>{dearest.issuer}</small>
+                  </td>
+                  <td data-label="Gap" className="gap">{pct(spreadPct)}</td>
+                  <td data-label="Against usual">{verdict ? <PatternBadge pattern={verdict.pattern} /> : <small>not checked</small>}</td>
+                  <td data-label="24h volume">{compactUsd(asset.tokenized_volume_24h ?? 0)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </Card>
+      <header className="section">
+        <h2>Market details</h2>
+        <p>Optional. How far apart tokens are across the market, and who sells them.</p>
+      </header>
 
       <Card className="hero rise">
         <div className="heading">
@@ -175,58 +230,6 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           </Card>
       </div>
 
-      <Card className="rise d4">
-        <div className="heading" id="all">
-          <h2>All assets</h2>
-          <nav className="seg">
-            <a href="/#all" className={type ? "" : "on"}>
-              All
-            </a>
-            {TYPES.filter((t) => rows.some((r) => r.asset.asset_type === t)).map((t) => (
-              <a key={t} href={`/?type=${t}#all`} className={t === type ? "on" : ""}>
-                {t.replace("_", " ")}
-              </a>
-            ))}
-          </nav>
-        </div>
-        {shown.length === 0 ? (
-          <p>
-            Nothing matches “{q}” among the most-traded assets. <a href="/#all">Show all</a>, or enter its ticker in the list
-            builder above.
-          </p>
-        ) : (
-          <table className="stack">
-            <thead>
-              <tr>
-                <th>Asset</th>
-                <th>Cheapest</th>
-                <th>Dearest</th>
-                <th>Gap</th>
-                <th>Against usual</th>
-                <th>24h volume</th>
-              </tr>
-            </thead>
-            <tbody>
-              {shown.map(({ asset, cheapest, dearest, spreadPct, verdict }) => (
-                <tr key={asset.rwa_id}>
-                  <td data-label="Asset">
-                    <a href={`/asset/${asset.rwa_id}`}>{asset.name}</a> <small>{asset.symbol}</small>
-                  </td>
-                  <td data-label="Cheapest">
-                    {usd(cheapest.price)} <small>{cheapest.issuer}</small>
-                  </td>
-                  <td data-label="Dearest">
-                    {usd(dearest.price)} <small>{dearest.issuer}</small>
-                  </td>
-                  <td data-label="Gap" className="gap">{pct(spreadPct)}</td>
-                  <td data-label="Against usual">{verdict ? <PatternBadge pattern={verdict.pattern} /> : <small>not checked</small>}</td>
-                  <td data-label="24h volume">{compactUsd(asset.tokenized_volume_24h ?? 0)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </Card>
       <EvidencePanel calls={calls} />
     </Shell>
   );

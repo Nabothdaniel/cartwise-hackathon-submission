@@ -1,4 +1,5 @@
 import { CopyLink } from "../../components/copy-link.tsx";
+import { Help } from "../../components/guide.tsx";
 import { CountUp } from "../../components/count-up.tsx";
 import { Badge, Card, Shell } from "../../components/ui/index.tsx";
 import { Gauge } from "../../components/ui/charts.tsx";
@@ -48,6 +49,8 @@ export default async function List({ searchParams }: { searchParams: Promise<Sea
           </Badge>
         )}
       </div>
+
+      <Help />
 
       <div className="columns">
         <div>

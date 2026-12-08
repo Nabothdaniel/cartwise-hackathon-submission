@@ -7,10 +7,23 @@ Built for **Build with CMC: API Hackathon Round 2**, track **Real World Assets**
 
 ## What works today
 
-- **Shopping list** (command line for now): a token pick per asset, with an optional issuer limit.
-- **Scanner:** the most-traded tokenised assets, ranked by the price gap between issuers.
+- **Shopping list:** a token pick per asset, with an optional issuer limit and a link you can share.
+- **Dashboard** (home page): the list builder, today's notable gaps, and the most-traded tokenised assets, ranked by the price gap between issuers, marked as
+  unusual or built in.
 - **Asset page:** every issuer's token with price and 24h volume, and the gap per $1,000.
 - **API evidence:** each page shows the real request and response behind it.
+
+## How to use it
+
+1. **Say what you want**, for example Apple $400 and gold $300.
+2. **Read the verdict** on each pick:
+   - **Clear pick:** cheaper by a margin worth having.
+   - **Close call:** the top tokens cost about the same, so take the one you can buy.
+   - **Check first:** read the reason before spending.
+3. **Tick the checks:** sold in your country, dividends, fees, token address.
+4. **Buy it yourself** on the issuer's site or your exchange. Cartwise never touches your money.
+
+The dashboard is `/`, a short introduction is at `/landing`.
 
 ## How prices are compared
 
