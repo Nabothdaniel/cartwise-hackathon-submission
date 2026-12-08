@@ -1,0 +1,27 @@
+{
+  "name": "cartwise",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "dev:saved": "CMC_FIXTURES=1 next dev",
+    "record": "node --env-file=.env.local --experimental-strip-types scripts/record.mjs",
+    "cart": "node --env-file=.env.local --experimental-strip-types scripts/cart.mjs",
+    "cart:saved": "CMC_FIXTURES=1 node --experimental-strip-types scripts/cart.mjs",
+    "check": "node --env-file=.env.local --experimental-strip-types scripts/check.mjs",
+    "build": "next build",
+    "start": "next start",
+    "test": "node --experimental-strip-types --test test/*.test.ts"
+  },
+  "dependencies": {
+    "next": "^16.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "typescript": "^7.0.2"
+  }
+}

@@ -1,0 +1,9 @@
+.env*
+!.env.example
+node_modules/
+.next/
+.vercel/
+probe/
+fixtures/
+AGENTS.md
+CLAUDE.md
