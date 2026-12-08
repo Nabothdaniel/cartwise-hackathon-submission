@@ -1,8 +1,9 @@
+import { ArrowLeft } from "lucide-react";
 import { notFound } from "next/navigation";
 import { CountUp } from "../../../components/count-up.tsx";
 import { Card, PatternBadge, Shell } from "../../../components/ui/index.tsx";
 import { HeatStrip, PriceChart } from "../../../components/ui/charts.tsx";
-import { EvidencePanel, Failure } from "../../../components/ui/data.tsx";
+import { Failure } from "../../../components/ui/data.tsx";
 import type { Token } from "../../../lib/parity.ts";
 import { compactUsd, money, pct, usd } from "../../../lib/format.ts";
 import { assetReport } from "../../../lib/report.ts";
@@ -24,7 +25,7 @@ export default async function Asset({ params }: { params: Promise<{ id: string }
     );
   }
   if (!report) notFound();
-  const { asset, comparison: c, verdict, gaps, prices, pairs, pairsError, calls } = report;
+  const { asset, comparison: c, verdict, gaps, prices, pairs, pairsError } = report;
 
   const rows: [Token, string][] = [
     ...c.comparable.map((t): [Token, string] => [t, "comparable"]),
@@ -43,7 +44,9 @@ export default async function Asset({ params }: { params: Promise<{ id: string }
       }
     >
       <p className="actions rise">
-        <a href="/">← Dashboard</a>
+        <a href="/">
+          <ArrowLeft className="icon" aria-hidden="true" /> Dashboard
+        </a>
         <a className="btn inline" href={`/?add=${encodeURIComponent(asset.symbol)}#build`}>
           Add {asset.symbol} to a list
         </a>
@@ -170,7 +173,6 @@ export default async function Asset({ params }: { params: Promise<{ id: string }
           </table>
         </Card>
       )}
-      <EvidencePanel calls={calls} />
     </Shell>
   );
 }

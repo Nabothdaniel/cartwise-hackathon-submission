@@ -1,5 +1,6 @@
 "use client";
 
+import { X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
@@ -60,7 +61,7 @@ export function Builder({ add }: { add?: string }) {
             disabled={rows.length === 1}
             onClick={() => setRows(rows.filter((_, j) => j !== i))}
           >
-            ✕
+            <X size={17} aria-hidden="true" />
           </button>
         </div>
       ))}

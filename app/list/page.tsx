@@ -1,9 +1,10 @@
+import { ExternalLink } from "lucide-react";
 import { CopyLink } from "../../components/copy-link.tsx";
 import { Help } from "../../components/guide.tsx";
 import { CountUp } from "../../components/count-up.tsx";
 import { Badge, Card, Shell } from "../../components/ui/index.tsx";
 import { Gauge } from "../../components/ui/charts.tsx";
-import { EvidencePanel, Failure } from "../../components/ui/data.tsx";
+import { Failure } from "../../components/ui/data.tsx";
 import { parseOrder } from "../../lib/basket.ts";
 import { compactUsd, money, usd } from "../../lib/format.ts";
 import { buildCart } from "../../lib/report.ts";
@@ -130,11 +131,11 @@ export default async function List({ searchParams }: { searchParams: Promise<Sea
                   <span className="links">
                     {l.links.issuerPage && (
                       <a href={l.links.issuerPage} target="_blank" rel="noreferrer">
-                        Issuer site ↗
+                        Issuer site <ExternalLink className="icon" aria-hidden="true" />
                       </a>
                     )}
                     <a href={l.links.cmcPage} target="_blank" rel="noreferrer">
-                      CoinMarketCap ↗
+                      CoinMarketCap <ExternalLink className="icon" aria-hidden="true" />
                     </a>
                   </span>
                 )}
@@ -192,7 +193,6 @@ export default async function List({ searchParams }: { searchParams: Promise<Sea
           </Card>
         </div>
       </div>
-      <EvidencePanel calls={cart.calls} />
     </Shell>
   );
 }

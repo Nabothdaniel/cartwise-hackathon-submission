@@ -42,7 +42,9 @@ h2 { font-size: 18px; font-weight: 500; margin-bottom: 12px; }
 .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding: 16px 0; margin-bottom: 18px; }
 .top h1 { font-size: 27px; font-weight: 500; }
 .top input { width: min(360px, 86vw); background: #ececee; border: 0; border-radius: 10px; padding: 11px 16px; font: inherit; }
+.icon { width: 1.15em; height: 1.15em; vertical-align: -0.22em; flex: none; }
 .legal { color: var(--mute); font-size: 13px; margin-top: 20px; }
+.legal a { text-decoration: underline; white-space: nowrap; }
 .summary { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-bottom: 22px; }
 .columns { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 14px; align-items: start; }
 
@@ -197,6 +199,15 @@ tr.chosen { background: var(--lime-soft); }
 .section h2 { margin: 0; font-size: 22px; }
 .section p { color: var(--mute); }
 
+/* Pager */
+.pager { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 14px; font-size: 13px; color: var(--mute); }
+.pager div { display: flex; gap: 4px; flex-wrap: wrap; }
+.pager a, .pager i { display: grid; place-items: center; min-width: 36px; height: 36px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; font-style: normal; color: var(--ink); }
+.pager a:hover { background: var(--paper); }
+.pager a.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.pager i { opacity: 0.35; }
+.pager a, .pager i { grid-auto-flow: column; gap: 4px; }
+
 /* Key figures */
 .figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
 .figures a { background: var(--card); border-radius: var(--radius); padding: 14px 16px; min-width: 0; transition: transform 0.2s, box-shadow 0.2s; }
@@ -314,6 +325,7 @@ tbody tr:hover { background: #f7f7f8; }
   table.stack tr { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
 }
 @media (max-width: 520px) {
+  .pager a.num { display: none; }
   .path { grid-template-columns: minmax(0, 1fr); }
   .checks { grid-template-columns: minmax(0, 1fr); }
   .line { grid-template-columns: minmax(0, 1fr) 108px 28px; }
