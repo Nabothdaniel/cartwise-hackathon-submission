@@ -23,7 +23,7 @@ Built for **Build with CMC: API Hackathon Round 2**, track **Real World Assets**
 3. **Tick the checks:** sold in your country, dividends, fees, token address.
 4. **Buy it yourself** on the issuer's site or your exchange. Cartwise never touches your money.
 
-The dashboard is `/`, a short introduction is at `/landing`.
+The dashboard is `/`, market charts are at `/analytics`, and a short introduction is at `/landing`.
 
 ## How prices are compared
 

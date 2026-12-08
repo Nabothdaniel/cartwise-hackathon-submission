@@ -32,6 +32,7 @@ export const PatternBadge = ({ pattern }: { pattern: Pattern }) => <Badge tone={
 
 const NAV = [
   { href: "/", label: "Dashboard", d: "M12 3a9 9 0 1 0 9 9h-9zM15 3.5V9h5.5" },
+  { href: "/analytics", label: "Analytics", d: "M4 19V9m5 10V5m6 14v-7m5 7V8" },
   { href: "/#build", label: "New list", d: "M4 5h2l2 11h10l2-8H7M10 20h.01M17 20h.01" },
   { href: "/landing", label: "About", d: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v6M12 7.5h.01" },
 ];
