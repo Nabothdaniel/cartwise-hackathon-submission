@@ -2,12 +2,10 @@
 import type { ReactNode } from "react";
 import type { Pattern } from "../../lib/parity.ts";
 
+// The transparent logo is for dark pages; light pages use the version on a dark tile.
 export const Logo = () => (
   <a href="/landing" className="logo">
-    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
-      <rect width="22" height="22" rx="6" fill="var(--lime)" />
-      <path d="M6 11.5l3.2 3.2L16 7.8" fill="none" stroke="#0b0d09" strokeWidth="2.4" strokeLinecap="round" />
-    </svg>
+    <img src="/logo.png" alt="" width="40" height="39" />
     Cartwise
   </a>
 );
@@ -44,10 +42,7 @@ export function Shell({ title, current, children }: { title: ReactNode; current?
     <div className="frame">
       <aside>
         <a href="/" className="mark" aria-label="Cartwise dashboard">
-          <svg width="32" height="32" viewBox="0 0 22 22" aria-hidden="true">
-            <rect width="22" height="22" rx="6" fill="#111113" />
-            <path d="M6 11.5l3.2 3.2L16 7.8" fill="none" stroke="var(--lime)" strokeWidth="2.4" strokeLinecap="round" />
-          </svg>
+          <img src="/mark.png" alt="" width="52" height="52" />
         </a>
         <nav>
           {NAV.map((n) => (
